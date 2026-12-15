@@ -38,7 +38,6 @@ function needsApiCheck (api: ApiPromise): boolean {
       api.tx.staking.bond(ZERO_ACCOUNT, BN_ONE, { Account: ZERO_ACCOUNT });
     } else if (api.tx.staking.bond.meta.args.length === 2) {
       // current, no controller account
-      // @ts-expect-error Runtime type format
       api.tx.staking.bond(BN_ONE, { Account: ZERO_ACCOUNT });
     } else {
       // unknown

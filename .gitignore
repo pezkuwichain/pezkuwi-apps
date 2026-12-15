@@ -20,6 +20,5 @@ tsconfig.*buildinfo
 yarn-debug.log*
 yarn-error.log*
 .idea/
-.log
-env-config.js
+*.log
 NOTES.md

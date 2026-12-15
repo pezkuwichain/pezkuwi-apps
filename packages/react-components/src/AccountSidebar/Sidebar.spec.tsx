@@ -11,17 +11,19 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 import i18next from '@pezkuwi/react-components/i18n';
 import { anAccount, anAccountWithInfo, anAccountWithMeta } from '@pezkuwi/test-support/creation/account';
-import { alice, bob, MemoryStore } from '@pezkuwi/test-support/keyring';
-import { charlieShortAddress, ferdieShortAddress, mockRegistration, registrars } from '@pezkuwi/test-support/mockData';
-import { mockApiHooks } from '@pezkuwi/test-support/utils';
+import { alice, bob, charlie, ferdie, MemoryStore } from '@pezkuwi/test-support/keyring';
+import { assertHasClass, assertTextContent, mockApiHooks } from '@pezkuwi/test-support/utils';
 import { keyring } from '@pezkuwi/ui-keyring';
 
-import { AccountsPage } from '../../../page-accounts/test/pages/accountsPage.js';
+import { mockAccountsPageHooks } from '../../../page-accounts/test/mockAccountsPageHooks.js';
 
-// FIXME: these all need to be wrapped in waitFor ....
-// eslint-disable-next-line jest/no-disabled-tests
-describe.skip('Sidebar', () => {
-  let accountsPage: AccountsPage;
+await mockAccountsPageHooks();
+
+const { mockRegistration, registrars } = await import('@pezkuwi/test-support/mockData');
+const { AccountsPage } = await import('../../../page-accounts/test/pages/accountsPage.js');
+
+describe('Sidebar', () => {
+  let accountsPage: InstanceType<typeof AccountsPage>;
   let sideBar: Sidebar;
 
   beforeAll(async () => {
@@ -41,7 +43,6 @@ describe.skip('Sidebar', () => {
     const initialName = 'INITIAL_NAME';
     const newName = 'NEW_NAME';
     const defaultTag = 'Default';
-    const nameInputNotFoundError = 'Unable to find an element by: [data-testid="name-input"]';
 
     describe('changes name', () => {
       beforeEach(async () => {
@@ -62,7 +63,6 @@ describe.skip('Sidebar', () => {
         expect(changedAccount?.meta?.name).toEqual(newName);
       });
 
-      // eslint-disable-next-line jest/expect-expect
       it('within sidebar', async () => {
         await sideBar.assertAccountName(newName);
       });
@@ -80,8 +80,7 @@ describe.skip('Sidebar', () => {
       sideBar = await accountsPage.openSidebarForRow(0);
       await sideBar.clickByText('none');
       expect(sideBar.queryByRole('combobox')).toBeFalsy();
-
-      await expect(sideBar.typeAccountName(newName)).rejects.toThrow(nameInputNotFoundError);
+      expect(sideBar.queryByTestId('name-input')).toBeFalsy();
     });
 
     it('when isEditable is false account name is not editable', async () => {
@@ -91,7 +90,7 @@ describe.skip('Sidebar', () => {
       sideBar = await accountsPage.openSidebarForRow(0);
       sideBar.edit();
 
-      await expect(sideBar.typeAccountName(newName)).rejects.toThrow(nameInputNotFoundError);
+      expect(sideBar.queryByTestId('name-input')).toBeFalsy();
     });
 
     describe('on edit cancel', () => {
@@ -105,7 +104,6 @@ describe.skip('Sidebar', () => {
         sideBar.edit();
       });
 
-      // eslint-disable-next-line jest/expect-expect
       it('restores tags and name to state from keyring', async () => {
         await sideBar.typeAccountName(newName);
         await sideBar.selectTag(defaultTag);
@@ -135,7 +133,7 @@ describe.skip('Sidebar', () => {
         await sideBar.typeAccountName(newName);
         await sideBar.selectTag(defaultTag);
 
-        fireEvent.click(await screen.findByText('accounts'));
+        fireEvent.click(await screen.findByTestId('sort-by-section'));
 
         await sideBar.assertTags('none');
         await sideBar.assertAccountName('ALICE');
@@ -149,7 +147,6 @@ describe.skip('Sidebar', () => {
         expect(sideBar.queryByRole('button', { name: 'Cancel' })).toBeTruthy();
       });
 
-      // eslint-disable-next-line jest/expect-expect
       it('cancels editing and changes name when opening sidebar for another account', async () => {
         await waitFor(() => sideBar.assertAccountInput('alice'));
 
@@ -188,12 +185,11 @@ describe.skip('Sidebar', () => {
           const subsNumber = subs[0].childNodes[0];
           const subAccount = subs[0].childNodes[1];
 
-          expect(subsNumber).toHaveClass('subs-number');
-          expect(subsNumber).toHaveTextContent('1');
-          expect(subAccount).toHaveTextContent('BOB');
+          assertHasClass(subsNumber, 'subs-number');
+          assertTextContent(subsNumber, '1');
+          assertTextContent(subAccount, 'BOB');
         });
 
-        // eslint-disable-next-line jest/expect-expect
         it('displays picked sub in sidebar', async () => {
           const subAccount = subs[0].childNodes[1];
 
@@ -205,7 +201,6 @@ describe.skip('Sidebar', () => {
     });
 
     describe('judgements', () => {
-      // eslint-disable-next-line jest/expect-expect
       it('displays several judgements', async () => {
         mockApiHooks.setJudgements(mockRegistration.judgements as RegistrationJudgement[]);
         accountsPage.renderDefaultAccounts(1);
@@ -216,7 +211,6 @@ describe.skip('Sidebar', () => {
         await sideBar.assertJudgement('1 Erroneous');
       });
 
-      // eslint-disable-next-line jest/expect-expect
       it('displays no judgements', async () => {
         accountsPage.renderDefaultAccounts(1);
         sideBar = await accountsPage.openSidebarForRow(0);
@@ -235,18 +229,16 @@ describe.skip('Sidebar', () => {
           sideBar = await accountsPage.openSidebarForRow(0);
         });
 
-        // eslint-disable-next-line jest/expect-expect
         it('singular registrar', async () => {
           const judgementTag = await sideBar.getJudgement('1 Known good');
 
-          await judgementTag.assertRegistrars([charlieShortAddress]);
+          await judgementTag.assertRegistrars([charlie]);
         });
 
-        // eslint-disable-next-line jest/expect-expect
         it('multiple registrars', async () => {
           const judgementTag = await sideBar.getJudgement('2 Reasonable');
 
-          await judgementTag.assertRegistrars(['BOB', ferdieShortAddress]);
+          await judgementTag.assertRegistrars(['BOB', ferdie]);
         });
 
         it('opens clicked registrar in sidebar and closes popup', async () => {

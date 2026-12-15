@@ -1,16 +1,16 @@
 {
-  "bugs": "https://github.com/pezkuwichain/pezkuwi-apps/issues",
+  "bugs": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/issues",
   "engines": {
     "node": ">=18"
   },
-  "homepage": "https://github.com/pezkuwichain/pezkuwi-apps/tree/master/packages/react-api#readme",
+  "homepage": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/tree/master/packages/react-api#readme",
   "license": "Apache-2.0",
   "name": "@pezkuwi/react-api",
   "private": true,
   "repository": {
     "directory": "packages/react-api",
     "type": "git",
-    "url": "https://github.com/pezkuwichain/pezkuwi-apps.git"
+    "url": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps.git"
   },
   "sideEffects": true,
   "type": "module",
@@ -20,10 +20,10 @@
     "path": false
   },
   "dependencies": {
-    "@pezkuwi/api": "^16.5.9",
-    "@pezkuwi/extension-compat-metamask": "^0.62.14",
-    "@pezkuwi/extension-dapp": "0.62.20",
-    "@pezkuwi/rpc-provider": "^16.5.9",
+    "@pezkuwi/api": "^16.5.41",
+    "@pezkuwi/extension-compat-metamask": "^0.62.28",
+    "@pezkuwi/extension-dapp": "0.62.28",
+    "@pezkuwi/rpc-provider": "^16.5.41",
     "fflate": "^0.8.1",
     "rxjs": "^7.8.1"
   },

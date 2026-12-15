@@ -1,23 +1,23 @@
 {
-  "bugs": "https://github.com/pezkuwichain/pezkuwi-apps/issues",
+  "bugs": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/issues",
   "engines": {
     "node": ">=18"
   },
-  "homepage": "https://github.com/pezkuwichain/pezkuwi-apps/tree/master/packages/react-hooks#readme",
+  "homepage": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/tree/master/packages/react-hooks#readme",
   "license": "Apache-2.0",
   "name": "@pezkuwi/react-hooks",
   "private": true,
   "repository": {
     "directory": "packages/react-hooks",
     "type": "git",
-    "url": "https://github.com/pezkuwichain/pezkuwi-apps.git"
+    "url": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps.git"
   },
   "sideEffects": false,
   "type": "module",
   "version": "1.0.2-1-x",
   "dependencies": {
-    "@pezkuwi/hw-ledger": "^14.0.11",
-    "@pezkuwi/hw-ledger-transports": "^14.0.11",
+    "@pezkuwi/hw-ledger": "^14.0.26",
+    "@pezkuwi/hw-ledger-transports": "^14.0.26",
     "is-ipfs": "^8.0.1"
   },
   "peerDependencies": {

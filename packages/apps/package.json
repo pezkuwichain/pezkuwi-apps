@@ -1,25 +1,24 @@
 {
-  "bugs": "https://github.com/pezkuwichain/pezkuwi-apps/issues",
+  "bugs": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/issues",
   "engines": {
     "node": ">=18"
   },
-  "homepage": "https://github.com/pezkuwichain/pezkuwi-apps/tree/master/packages/apps#readme",
+  "homepage": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps/tree/master/packages/apps#readme",
   "license": "Apache-2.0",
   "name": "@pezkuwi/apps",
   "private": true,
   "repository": {
     "directory": "packages/apps",
     "type": "git",
-    "url": "https://github.com/pezkuwichain/pezkuwi-apps.git"
+    "url": "https://git.pezkuwichain.io/pezkuwichain/pezkuwi-apps.git"
   },
   "sideEffects": true,
   "type": "module",
   "version": "1.0.2-1-x",
   "dependencies": {
-    "@acala-network/chopsticks-core": "^1.2.1",
     "@pezkuwi/apps-config": "^1.0.2-1-x",
     "@pezkuwi/apps-routing": "^1.0.2-1-x",
-    "@pezkuwi/dev": "^0.85.2",
+    "@pezkuwi/dev": "^0.86.8",
     "@pezkuwi/react-api": "^1.0.2-1-x",
     "@pezkuwi/react-components": "^1.0.2-1-x",
     "@pezkuwi/react-hooks": "^1.0.2-1-x",
@@ -27,7 +26,7 @@
     "@pezkuwi/react-query": "^1.0.2-1-x",
     "@pezkuwi/react-signer": "^1.0.2-1-x",
     "punycode": "^2.3.1",
-    "query-string": "^8.1.0",
+    "query-string": "^9.5.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-is": "^18.2.0"
@@ -36,8 +35,7 @@
     "@types/punycode": "^2.1.3",
     "assert": "^2.1.0",
     "buffer": "^6.0.3",
-    "copy-webpack-plugin": "^11.0.0",
-    "crypto-browserify": "^3.12.0",
+    "copy-webpack-plugin": "^14.0.0",
     "css-loader": "^6.8.1",
     "empty": "^0.10.1",
     "html-webpack-plugin": "^5.5.4",

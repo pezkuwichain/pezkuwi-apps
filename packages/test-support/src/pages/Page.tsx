@@ -6,7 +6,6 @@
 import type { RenderResult } from '@testing-library/react';
 import type { ApiProps } from '@pezkuwi/react-api/types';
 import type { PartialQueueTxExtrinsic, QueueProps, QueueTxExtrinsicAdd } from '@pezkuwi/react-components/Status/types';
-import type { UseAccountInfo } from '@pezkuwi/react-hooks/types';
 import type { AccountOverrides } from '../utils/accountDefaults.js';
 
 import { queryByAttribute, render, screen } from '@testing-library/react';
@@ -17,6 +16,7 @@ import { ThemeProvider } from 'styled-components';
 import { PEZKUWI_GENESIS } from '@pezkuwi/apps-config';
 import { AccountSidebar, lightTheme } from '@pezkuwi/react-components';
 import { ApiCtx } from '@pezkuwi/react-hooks/ctx/Api';
+import { KeyringCtxRoot } from '@pezkuwi/react-hooks/ctx/Keyring';
 import { QueueCtx } from '@pezkuwi/react-hooks/ctx/Queue';
 import { TypeRegistry } from '@pezkuwi/types/create';
 import { keyring } from '@pezkuwi/ui-keyring';
@@ -25,102 +25,18 @@ import { BN } from '@pezkuwi/util';
 import { alice, bob, charlie, ferdie } from '../keyring/index.js';
 import { Table } from '../pagesElements/index.js';
 import { mockAccountHooks } from '../utils/accountDefaults.js';
-import { mockApiHooks } from '../utils/mockApiHooks.js';
 
 let queueExtrinsic: (value: PartialQueueTxExtrinsic) => void;
 
 class NotYetRendered extends Error {
 }
 
-jest.mock('@pezkuwi/react-hooks/useAccounts', () => ({
-  useAccounts: () => mockAccountHooks.useAccounts
-}));
-
-jest.mock('@pezkuwi/react-hooks/useAccountInfo', () => {
-  // eslint-disable-next-line func-call-spacing
-  const actual = jest.requireActual<{useAccountInfo: (address: string) => UseAccountInfo}>('@pezkuwi/react-hooks/useAccountInfo');
-
-  return ({
-    useAccountInfo: (address: string) => {
-      const mockInfo = mockAccountHooks.accountsMap[address];
-
-      return mockInfo
-        ? {
-          ...actual.useAccountInfo(address),
-          flags: { ...actual.useAccountInfo(address).flags, ...(mockInfo.info.flags) },
-          identity: {
-            ...actual.useAccountInfo(address).identity,
-            ...(mockInfo.info.identity),
-            judgements: [
-              ...(actual.useAccountInfo(address).identity?.judgements || []),
-              ...(mockApiHooks.judgements || [])
-            ]
-          },
-          tags: [...actual.useAccountInfo(address).tags, ...(mockInfo.info.tags)]
-        }
-        : actual.useAccountInfo(address);
-    }
-  });
-});
-
-jest.mock('@pezkuwi/react-hooks/useNextTick', () => ({
-  useNextTick: () => true
-}));
-
-jest.mock('@pezkuwi/react-hooks/useBalancesAll', () => ({
-  useBalancesAll: (address: string) => mockAccountHooks.accountsMap[address].balance
-}));
-
-jest.mock('@pezkuwi/react-hooks/useStakingInfo', () => ({
-  useStakingInfo: (address: string) => mockAccountHooks.accountsMap[address].staking
-}));
-
-jest.mock('@pezkuwi/react-hooks/useBestNumber', () => ({
-  useBestNumber: () => 1
-}));
-
-jest.mock('@pezkuwi/react-hooks/useSubidentities', () => ({
-  useSubidentities: () => mockApiHooks.subs
-}));
-
-jest.mock('@pezkuwi/app-accounts/Accounts/useMultisigApprovals', () => ({
-  __esModule: true,
-  default: () => mockApiHooks.multisigApprovals
-}));
-
-jest.mock('@pezkuwi/react-hooks/useDelegations', () => ({
-  useDelegations: () => mockApiHooks.delegations
-}));
-
-jest.mock('@pezkuwi/react-hooks/useProxies', () => ({
-  useProxies: () => mockApiHooks.proxies
-}));
-
-jest.mock('@pezkuwi/react-hooks/useSubidentities', () => ({
-  useSubidentities: () => mockApiHooks.subs
-}));
-
-jest.mock('@pezkuwi/react-hooks/useRegistrars', () => ({
-  useRegistrars: () => ({
-    isRegistrar: false,
-    registrars: mockApiHooks.registrars
-  })
-}));
-
-jest.mock('@pezkuwi/react-hooks/useTheme', () => ({
-  useTheme: () => ({
-    theme: 'light',
-    themeClassName: 'theme--light'
-  })
-}));
-
 export abstract class Page {
   private renderResult?: RenderResult;
   protected readonly defaultAddresses = [alice, bob, charlie, ferdie];
 
-  protected constructor (private readonly overview: React.ReactElement, private readonly rowClassName: string) {
+  protected constructor (private readonly overview: React.ReactElement) {
     this.overview = overview;
-    this.rowClassName = rowClassName;
   }
 
   render (accounts: [string, AccountOverrides][]): void {
@@ -143,6 +59,9 @@ export abstract class Page {
         proxy: {
           proxyDepositBase: new BN(1),
           proxyDepositFactor: new BN(1)
+        },
+        system: {
+          ss58Prefix: new BN(42)
         }
       },
       createType: () => ({
@@ -199,6 +118,8 @@ export abstract class Page {
     };
     const mockApi: ApiProps = {
       api,
+      // identities live on the people chain; here both are the same mock
+      apiIdentity: api,
       apiSystem: {
         ...api,
         isReady: Promise.resolve(api)
@@ -223,9 +144,11 @@ export abstract class Page {
             <MemoryRouter>
               <ThemeProvider theme={lightTheme}>
                 <ApiCtx.Provider value={mockApi}>
-                  <AccountSidebar>
-                    {React.cloneElement(this.overview, { onStatusChange: noop }) }
-                  </AccountSidebar>
+                  <KeyringCtxRoot>
+                    <AccountSidebar>
+                      {React.cloneElement(this.overview, { onStatusChange: noop }) }
+                    </AccountSidebar>
+                  </KeyringCtxRoot>
                 </ApiCtx.Provider>
               </ThemeProvider>
             </MemoryRouter>
@@ -238,7 +161,14 @@ export abstract class Page {
   async getTable (): Promise<Table> {
     this.assertRendered();
 
-    return new Table(await screen.findByRole('table'), this.rowClassName);
+    return new Table(await screen.findByRole('table'));
+  }
+
+  /** All tables, in document order, for a page that splits its items over several */
+  async getTables (): Promise<Table[]> {
+    this.assertRendered();
+
+    return (await screen.findAllByRole('table')).map((table) => new Table(table));
   }
 
   clearAccounts (): void {

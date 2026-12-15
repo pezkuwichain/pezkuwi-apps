@@ -10,11 +10,20 @@ import { ApiPromise, WsProvider } from '@pezkuwi/api';
 import { createWsEndpoints } from '@pezkuwi/apps-config';
 import { useApi } from '@pezkuwi/react-hooks';
 
-const allEndPoints = createWsEndpoints((k, v) => v?.toString() || k);
+const allEndPoints = createWsEndpoints((k, v) => (typeof v === 'string' && v) || k);
 
-export const getApi = async (url: string[]|string) => {
+// PezkuwiChain requires AuthorizeCall signed extension for all transactions
+const PEZKUWI_SIGNED_EXTENSIONS = {
+  AuthorizeCall: {
+    extrinsic: {},
+    payload: {}
+  }
+};
+
+export const getApi = async (url: string[] | string) => {
   const api = await ApiPromise.create({
-    provider: new WsProvider(url)
+    provider: new WsProvider(url),
+    signedExtensions: PEZKUWI_SIGNED_EXTENSIONS
   });
 
   await api.isReadyOrError;
