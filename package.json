@@ -109,6 +109,7 @@
     "deepmerge": "npm:@pezkuwi/deepmerge@^4.3.2",
     "glob@npm:^13.0.0": "14.0.7",
     "tar@npm:^7.5.2": "8.0.4",
-    "typescript": "5.5.4"
+    "typescript": "5.5.4",
+    "semver@npm:7.7.3": "7.8.6"
   }
 }
